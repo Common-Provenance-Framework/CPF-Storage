@@ -2,6 +2,7 @@ package org.commonprovenance.framework.store.web.trustedParty;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
@@ -137,7 +138,7 @@ class TrustedPartyWebImplSpec {
           assertEquals(trustedPartyResponseDTO, dto, "Factory should receive the expected DTO");
           return Either.right(trustedParty);
         };
-        trustedPartyFactory.when(() -> TrustedPartyFactory.buildUnsafe(any()))
+        trustedPartyFactory.when(() -> TrustedPartyFactory.buildUnsafe(anyString(), anyBoolean()))
             .thenReturn(factory);
 
         when(client.trustedParty(any())).thenReturn(webClient);
@@ -149,7 +150,7 @@ class TrustedPartyWebImplSpec {
 
         verify(client).trustedParty(maybeUrl);
         verify(client).sendGetOneRequest(webClient, "/info", TrustedPartyResponseDTO.class, Map.of());
-        trustedPartyFactory.verify(() -> TrustedPartyFactory.buildUnsafe(maybeUrl));
+        trustedPartyFactory.verify(() -> TrustedPartyFactory.buildUnsafe(maybeUrl.orElse(DEFAULT_TP_URL), maybeUrl.isEmpty()));
       }
     }
 
