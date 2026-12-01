@@ -96,7 +96,7 @@ public class DocumentNeo4jRepository implements DocumentRepository {
         .onErrorMap(
             IndexOutOfBoundsException.class,
             _ -> new ConflictException(
-                "There is more then one document with identifier '" + identifier + "'!"))
+                "There is more then one Organizations associated with Document identifier '" + identifier + "'!"))
         .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization identifier for Document with identifier '" + identifier + "' has been found."))
         .doOnError(throwable -> {
           if (throwable instanceof NotFoundException notFound)
