@@ -21,6 +21,7 @@ import org.commonprovenance.framework.store.persistence.finalizedProvComponent.O
 import org.commonprovenance.framework.store.persistence.finalizedProvComponent.TokenRepository;
 import org.commonprovenance.framework.store.persistence.finalizedProvComponent.TrustedPartyRepository;
 import org.commonprovenance.framework.store.service.persistence.impl.FinalizedProvComponentServiceImpl;
+import org.commonprovenanceframework.cpm.model.CpmDocument;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.openprovenance.prov.vanilla.QualifiedName;
 
-import cz.muni.fi.cpm.model.CpmDocument;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 

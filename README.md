@@ -212,7 +212,7 @@ curl --location "http://$STORE_HOST:$STORE_PORT/api/v1/organizations" \
 ### 3) Set Document Path
 
 Set `DOC_PATH` to your own valid PROV JSON file before uploading the document.
-Working examples of finalized provenance documents are available in the [CPF-Toolbox](https://github.com/Common-Provenance-Framework/CPF-Toolbox/tree/main/cpm-template/src/test/resources) project.
+Working examples of finalized provenance documents are available in the [Common-Provenance-Model](https://github.com/Common-Provenance-Framework/Common-Provenance-Model/tree/main/cpm-template/src/test/resources) project.
 
 ```bash
 export DOC_PATH="./documents/prov.json"

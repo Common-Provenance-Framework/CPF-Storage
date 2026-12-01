@@ -17,6 +17,10 @@ import org.commonprovenance.framework.store.exceptions.ApplicationException;
 import org.commonprovenance.framework.store.exceptions.InternalApplicationException;
 import org.commonprovenance.framework.store.model.Document;
 import org.commonprovenance.framework.store.model.HashFunction;
+import org.commonprovenanceframework.cpm.constants.CpmAttribute;
+import org.commonprovenanceframework.cpm.constants.CpmNamespaceConstants;
+import org.commonprovenanceframework.cpm.model.CpmDocument;
+import org.commonprovenanceframework.cpm.model.INode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openprovenance.prov.model.Activity;
@@ -26,10 +30,6 @@ import org.openprovenance.prov.model.Other;
 import org.openprovenance.prov.model.QualifiedName;
 import org.openprovenance.prov.vanilla.ProvFactory;
 
-import cz.muni.fi.cpm.constants.CpmAttribute;
-import cz.muni.fi.cpm.constants.CpmNamespaceConstants;
-import cz.muni.fi.cpm.model.CpmDocument;
-import cz.muni.fi.cpm.model.INode;
 import io.vavr.control.Either;
 import reactor.test.StepVerifier;
 

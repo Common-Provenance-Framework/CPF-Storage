@@ -10,6 +10,8 @@ import org.commonprovenance.framework.store.exceptions.ApplicationException;
 import org.commonprovenance.framework.store.exceptions.BadRequestException;
 import org.commonprovenance.framework.store.model.MetaDocument;
 import org.commonprovenance.framework.store.service.persistence.MetaProvenanceComponentService;
+import org.commonprovenanceframework.cpm.model.ICpmFactory;
+import org.commonprovenanceframework.cpm.model.ICpmProvFactory;
 import org.openprovenance.prov.model.ProvFactory;
 import org.springframework.core.MethodParameter;
 import org.springframework.stereotype.Component;
@@ -18,8 +20,6 @@ import org.springframework.web.reactive.HandlerMapping;
 import org.springframework.web.reactive.result.method.HandlerMethodArgumentResolver;
 import org.springframework.web.server.ServerWebExchange;
 
-import cz.muni.fi.cpm.model.ICpmFactory;
-import cz.muni.fi.cpm.model.ICpmProvFactory;
 import io.vavr.control.Either;
 import reactor.core.publisher.Mono;
 

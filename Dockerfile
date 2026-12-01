@@ -11,20 +11,6 @@ COPY mvnw pom.xml ./
 COPY src/ src/
 
 RUN chmod +x mvnw
-RUN ./mvnw -B org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
-    -Dfile=src/main/resources/CPF-Toolbox/cpm-core-2.5.0.jar \
-    -DgroupId=cz.muni.fi.cpm \
-    -DartifactId=cpm-core \
-    -Dversion=2.5.0 \
-    -Dpackaging=jar \
-    -DgeneratePom=true
-RUN ./mvnw -B org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
-    -Dfile=src/main/resources/CPF-Toolbox/cpm-template-2.5.0.jar \
-    -DgroupId=cz.muni.fi.cpm \
-    -DartifactId=cpm-template \
-    -Dversion=2.5.0 \
-    -Dpackaging=jar \
-    -DgeneratePom=true
 RUN ./mvnw -B package -DskipTests
 
 FROM eclipse-temurin:27-jre-alpine-3.24@sha256:9d76de111573e77ac415d8344271a2e57dd19bd59c48725fa3bac38c101bd0ba AS runtime

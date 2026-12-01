@@ -20,6 +20,7 @@ import org.commonprovenance.framework.store.persistence.metaComponent.model.node
 import org.commonprovenance.framework.store.persistence.metaComponent.model.node.BaseProvClassNode;
 import org.commonprovenance.framework.store.persistence.metaComponent.model.node.BundleNode;
 import org.commonprovenance.framework.store.persistence.metaComponent.model.node.EntityNode;
+import org.commonprovenanceframework.cpm.constants.CpmNamespaceConstants;
 import org.openprovenance.prov.model.Activity;
 import org.openprovenance.prov.model.Bundle;
 import org.openprovenance.prov.model.Document;
@@ -32,7 +33,6 @@ import org.openprovenance.prov.model.Statement;
 import org.openprovenance.prov.model.Type;
 import io.vavr.control.Either;
 
-import cz.muni.fi.cpm.constants.CpmNamespaceConstants;
 import reactor.core.publisher.Mono;
 
 public class NodeToProvFactory {

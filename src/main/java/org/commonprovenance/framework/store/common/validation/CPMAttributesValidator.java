@@ -10,16 +10,16 @@ import org.commonprovenance.framework.store.exceptions.InternalApplicationExcept
 import org.commonprovenance.framework.store.exceptions.InvalidValueException;
 import org.commonprovenance.framework.store.model.Document;
 import org.commonprovenance.framework.store.model.Organization;
+import org.commonprovenanceframework.cpm.constants.CpmAttribute;
+import org.commonprovenanceframework.cpm.constants.CpmType;
+import org.commonprovenanceframework.cpm.model.CpmDocument;
+import org.commonprovenanceframework.cpm.model.CpmUtilities;
 import org.openprovenance.prov.model.Activity;
 import org.openprovenance.prov.model.Entity;
 import org.openprovenance.prov.model.HasOther;
 import org.openprovenance.prov.model.QualifiedName;
 import org.openprovenance.prov.model.Statement;
 
-import cz.muni.fi.cpm.constants.CpmAttribute;
-import cz.muni.fi.cpm.constants.CpmType;
-import cz.muni.fi.cpm.model.CpmDocument;
-import cz.muni.fi.cpm.model.CpmUtilities;
 import io.vavr.Function1;
 import io.vavr.control.Either;
 

@@ -23,6 +23,7 @@ import org.commonprovenance.framework.store.persistence.metaComponent.model.rela
 import org.commonprovenance.framework.store.persistence.metaComponent.model.relation.BundleAgents;
 import org.commonprovenance.framework.store.persistence.metaComponent.model.relation.BundleEntities;
 import org.commonprovenance.framework.store.persistence.metaComponent.model.relation.RevisionOf;
+import org.commonprovenanceframework.cpm.vanilla.CpmProvFactory;
 import org.junit.jupiter.api.Test;
 import org.openprovenance.prov.model.Activity;
 import org.openprovenance.prov.model.Agent;
@@ -42,7 +43,6 @@ import org.openprovenance.prov.model.WasGeneratedBy;
 import org.openprovenance.prov.vanilla.ProvFactory;
 import org.openprovenance.prov.vanilla.ProvUtilities;
 
-import cz.muni.fi.cpm.vanilla.CpmProvFactory;
 import reactor.test.StepVerifier;
 
 class NodeFactoryTest {

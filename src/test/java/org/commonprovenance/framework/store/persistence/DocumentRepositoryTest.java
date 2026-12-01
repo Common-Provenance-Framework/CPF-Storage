@@ -20,6 +20,7 @@ import org.commonprovenance.framework.store.persistence.finalizedProvComponent.m
 import org.commonprovenance.framework.store.persistence.finalizedProvComponent.model.relation.WasIssuedBy;
 import org.commonprovenance.framework.store.persistence.finalizedProvComponent.neo4j.DocumentNeo4jRepository;
 import org.commonprovenance.framework.store.persistence.finalizedProvComponent.neo4j.client.DocumentNeo4jRepositoryClient;
+import org.commonprovenanceframework.cpm.model.CpmDocument;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,6 @@ import org.openprovenance.prov.template.compiler.sql.Collections;
 import org.openprovenance.prov.vanilla.QualifiedName;
 import org.springframework.dao.OptimisticLockingFailureException;
 
-import cz.muni.fi.cpm.model.CpmDocument;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;

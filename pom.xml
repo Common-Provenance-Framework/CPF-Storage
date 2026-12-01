@@ -21,7 +21,7 @@
     <java.version>25</java.version>
 
     <openprovenance.version>2.2.4</openprovenance.version>
-    <common.provenance.management.version>2.5.0</common.provenance.management.version>
+    <cpm.version>3.0.0</cpm.version>
     <bouncycastle.version>1.86</bouncycastle.version>
     <logstash.version>9.0</logstash.version>
     <json.schema.validator.version>3.0.8</json.schema.validator.version>
@@ -84,22 +84,16 @@
       <optional>true</optional>
     </dependency>
 
-    <!-- Common Provenance Management -->
-    <!-- TODO - Use MVNRepo/Artifactory instead of locally maintaining JARs -->
+    <!-- Common Provenance Model -->
     <dependency>
-      <groupId>cz.muni.fi.cpm</groupId>
+      <groupId>org.commonprovenanceframework.cpm</groupId>
       <artifactId>cpm-core</artifactId>
-      <version>${common.provenance.management.version}</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/src/main/resources/CPF-Toolbox/cpm-core-2.5.0.jar</systemPath>
+      <version>${cpm.version}</version>
     </dependency>
-
     <dependency>
-      <groupId>cz.muni.fi.cpm</groupId>
+      <groupId>org.commonprovenanceframework.cpm</groupId>
       <artifactId>cpm-template</artifactId>
-      <version>${common.provenance.management.version}</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/src/main/resources/CPF-Toolbox/cpm-template-2.5.0.jar</systemPath>
+      <version>${cpm.version}</version>
     </dependency>
 
     <!-- Open provenance -->
@@ -177,9 +171,6 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
-        <configuration>
-          <includeSystemScope>true</includeSystemScope>
-        </configuration>
       </plugin>
 
       <plugin>

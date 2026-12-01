@@ -17,6 +17,7 @@ import org.commonprovenance.framework.store.persistence.metaComponent.model.node
 import org.commonprovenance.framework.store.persistence.metaComponent.model.node.AgentNode;
 import org.commonprovenance.framework.store.persistence.metaComponent.model.node.BundleNode;
 import org.commonprovenance.framework.store.persistence.metaComponent.model.node.EntityNode;
+import org.commonprovenanceframework.cpm.constants.CpmNamespaceConstants;
 import org.junit.jupiter.api.Test;
 import org.openprovenance.prov.model.Activity;
 import org.openprovenance.prov.model.Agent;
@@ -32,8 +33,6 @@ import org.openprovenance.prov.model.Used;
 import org.openprovenance.prov.model.WasAssociatedWith;
 import org.openprovenance.prov.model.WasAttributedTo;
 import org.openprovenance.prov.model.WasDerivedFrom;
-
-import cz.muni.fi.cpm.constants.CpmNamespaceConstants;
 
 class ProvenanceFactoryTest {
   private final ProvFactory provFactory = new org.openprovenance.prov.vanilla.ProvFactory();
