@@ -1,6 +1,8 @@
 package org.commonprovenance.framework.store.support;
 
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
@@ -94,7 +96,17 @@ public record ProvGraph(JsonNode content) {
     }
     if (node.isString() && roles.containsKey(node.asString()))
       return StringNode.valueOf(roles.get(node.asString()));
+    if (node.isString())
+      return StringNode.valueOf(asInstantIfTimestamp(node.asString()));
     return node;
+  }
+
+  private static String asInstantIfTimestamp(String text) {
+    try {
+      return OffsetDateTime.parse(text).toInstant().toString();
+    } catch (DateTimeParseException e) {
+      return text;
+    }
   }
 
   private static ObjectNode keyedByContent(ObjectNode statements) {
