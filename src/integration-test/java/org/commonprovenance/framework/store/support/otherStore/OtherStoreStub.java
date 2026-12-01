@@ -11,10 +11,15 @@ import java.util.UUID;
 
 import org.commonprovenance.framework.store.support.WireMockInitializer;
 import org.commonprovenance.framework.store.support.fixture.ProvDocumentFixture;
+import org.commonprovenance.framework.store.web.store.dto.response.TokenResponseDTO;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 
+import tools.jackson.databind.json.JsonMapper;
+
 public class OtherStoreStub {
+
+  private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
   private final WireMockServer wireMock;
 
@@ -30,6 +35,6 @@ public class OtherStoreStub {
     String bundle = URI.create(document.bundleUrl()).getPath();
     wireMock.stubFor(head(urlPathEqualTo(bundle)).willReturn(aResponse().withStatus(200)));
     wireMock.stubFor(head(urlPathEqualTo(URI.create(document.metaBundleUrl()).getPath())).willReturn(aResponse().withStatus(200)));
-    wireMock.stubFor(get(urlPathEqualTo(bundle + "/token")).willReturn(okJson("{\"jwt\":\"" + token + "\"}")));
+    wireMock.stubFor(get(urlPathEqualTo(bundle + "/token")).willReturn(okJson(MAPPER.writeValueAsString(new TokenResponseDTO(token)))));
   }
 }
