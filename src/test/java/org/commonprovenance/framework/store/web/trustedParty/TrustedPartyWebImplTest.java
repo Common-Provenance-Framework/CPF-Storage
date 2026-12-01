@@ -61,9 +61,10 @@ import tools.jackson.databind.ObjectMapper;
 class TrustedPartyWebImplTest {
   private final ObjectMapper objectMapper = new ObjectMapper();
 
-  private String TRUSTED_PARTY_URL = "http://localhost:8020/api/v1";
-  private String TRUSTED_PARTY_ID = "TrustedParty";
-  private String TRUSTED_PARTY_CERT = """
+  private static final String DEFAULT_TRUSTED_PARTY_URL = "http://localhost:8020/api/v1";
+
+  private final String TRUSTED_PARTY_ID = "TrustedParty";
+  private final String TRUSTED_PARTY_CERT = """
       -----BEGIN CERTIFICATE-----
       MIICMjCCAdigAwIBAgIUSLj5Y7PXIS13qPEPDdlINBnQzogwCgYIKoZIzj0EAwIw
       bTELMAkGA1UEBhMCRVUxOjA4BgNVBAoMMURpc3RyaWJ1dGVkIFByb3ZlbmFuY2Ug
@@ -79,7 +80,7 @@ class TrustedPartyWebImplTest {
       FRAZYgIgVh4S2tQn12XYdd5ISsCpABsh6ZrjSiVYrt2T1O1nQsw=
       -----END CERTIFICATE-----
       """;
-  private String ORGANIZATION_CERT = """
+  private final String ORGANIZATION_CERT = """
       -----BEGIN CERTIFICATE-----
       MIIB8DCCAZWgAwIBAgIUajAZAZAMKJqrnd/5kF9gBsWqZncwCgYIKoZIzj0EAwIw
       LjELMAkGA1UEBhMCQ1oxDDAKBgNVBAoMA0NQRjERMA8GA1UEAwwIY3BmLWludDIw
@@ -107,7 +108,7 @@ class TrustedPartyWebImplTest {
     trustedPartyWeb = new TrustedPartyWebImpl(client);
     when(client.trustedParty(Optional.empty())).thenReturn(webClient);
 
-    when(client.getDefaultTrustedPartyUrl()).thenReturn(TRUSTED_PARTY_URL);
+    when(client.getDefaultTrustedPartyUrl()).thenReturn(DEFAULT_TRUSTED_PARTY_URL);
   }
 
   @Nested
@@ -130,7 +131,7 @@ class TrustedPartyWebImplTest {
             .assertNext((TrustedParty tp) -> {
               assertEquals(TRUSTED_PARTY_ID, tp.getId(), "should have exact id");
               assertEquals(TRUSTED_PARTY_CERT, tp.getClientCertificate(), "should have exact client certificate");
-              assertEquals(Optional.empty(), tp.getUrl(), "should have empty url when default");
+              assertEquals(Optional.of(DEFAULT_TRUSTED_PARTY_URL), tp.getUrl(), "should have exact url");
               assertEquals(true, tp.getIsChecked(), "should be checked");
               assertEquals(true, tp.getIsValid(), "should be valid");
               assertEquals(true, tp.getIsDefault(), "should be default");
@@ -227,9 +228,9 @@ class TrustedPartyWebImplTest {
         MetaDocument meta = mock(MetaDocument.class);
         when(meta.getOrganizationIdentifier()).thenReturn(Either.right(ORGANIZATION_ID));
         when(meta.getB64Graph()).thenReturn(Either.right(META_GRAP));
-        when(meta.getTrustedParty(TRUSTED_PARTY_URL)).thenReturn(TRUSTED_PARTY);
+        when(meta.getTrustedParty(DEFAULT_TRUSTED_PARTY_URL)).thenReturn(TRUSTED_PARTY);
 
-        when(client.getDefaultTrustedPartyUrl()).thenReturn(TRUSTED_PARTY_URL);
+        when(client.getDefaultTrustedPartyUrl()).thenReturn(DEFAULT_TRUSTED_PARTY_URL);
         when(client.sendPostRequest(webClient, ISSUE_TOKEN_URI, TokenResponseDTO.class, Map.of()))
             .thenAnswer(_ -> (Function<IssueTokenFormDTO, Mono<TokenResponseDTO>>) form -> Mono.just(new TokenResponseDTO(JWT)));
 
@@ -490,7 +491,7 @@ class TrustedPartyWebImplTest {
         "/api/v1" + requestUri);
 
     HttpRequest request = mock(HttpRequest.class);
-    when(request.getURI()).thenReturn(URI.create(TRUSTED_PARTY_URL + requestUri));
+    when(request.getURI()).thenReturn(URI.create(DEFAULT_TRUSTED_PARTY_URL + requestUri));
     when(request.getMethod()).thenReturn(HttpMethod.POST);
 
     WebClientResponseException unauthorized = WebClientResponseException.create(

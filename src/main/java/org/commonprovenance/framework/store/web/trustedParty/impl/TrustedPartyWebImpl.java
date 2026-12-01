@@ -55,7 +55,9 @@ public class TrustedPartyWebImpl implements TrustedPartyWeb {
             "/info",
             TrustedPartyResponseDTO.class,
             Map.of())
-        .flatMap(MONO.liftEffectToMono(TrustedPartyFactory.buildUnsafe(optTrustedPartyBaseUrl)))
+        .flatMap(MONO.liftEffectToMono(TrustedPartyFactory.buildUnsafe(
+            this.getTrustedPartyUrlOrDefault(optTrustedPartyBaseUrl),
+            optTrustedPartyBaseUrl.isEmpty())))
         .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Trusted Party info object has been fetched from url: '" + this.getTrustedPartyUrlOrDefault(optTrustedPartyBaseUrl) + "'."))
         .doOnError(throwable -> {
           LOGGER.error(LOG_PREFIX
