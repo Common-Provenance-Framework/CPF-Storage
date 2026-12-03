@@ -169,6 +169,14 @@ public interface Reactor {
           .fold(Mono::error, Mono::justOrEmpty);
     }
 
+    public <I, O> Function<I, Mono<O>> liftEffectToMono(Function<I, Either<ApplicationException, O>> kleisliArrow, ApplicationException ifNullException) {
+      return (I value) -> kleisliArrow
+          .apply(value)
+          .fold(
+              Mono::error,
+              right -> Objects.nonNull(right) ? Mono.just(right) : Mono.error(() -> ifNullException));
+    }
+
     public <I, O> Function<I, Mono<O>> liftOptionalToMono(Function<I, Optional<O>> maybe, String message) {
       return (I value) -> maybe
           .apply(value)

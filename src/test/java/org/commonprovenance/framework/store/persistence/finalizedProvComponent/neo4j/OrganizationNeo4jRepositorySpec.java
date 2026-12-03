@@ -20,7 +20,6 @@ import org.commonprovenance.framework.store.persistence.finalizedProvComponent.O
 import org.commonprovenance.framework.store.persistence.finalizedProvComponent.model.factory.OrganizationNodeFactory;
 import org.commonprovenance.framework.store.persistence.finalizedProvComponent.model.node.OrganizationNode;
 import org.commonprovenance.framework.store.persistence.finalizedProvComponent.neo4j.client.OrganizationNeo4jRepositoryClient;
-import org.commonprovenance.framework.store.web.trustedParty.impl.TrustedPartyWebImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -69,7 +68,7 @@ class OrganizationNeo4jRepositorySpec {
   private OrganizationRepository repository;
 
   private ListAppender<ILoggingEvent> logAppender;
-  private Logger storeWebLogger;
+  private Logger repositoryLogger;
 
   @BeforeEach
   void setUp() {
@@ -78,16 +77,16 @@ class OrganizationNeo4jRepositorySpec {
 
   @BeforeEach
   void setUpLogCapture() {
-    storeWebLogger = (Logger) LoggerFactory.getLogger(TrustedPartyWebImpl.class);
-    storeWebLogger.setLevel(Level.TRACE); // success messages are logged at TRACE
+    repositoryLogger = (Logger) LoggerFactory.getLogger(OrganizationNeo4jRepository.class);
+    repositoryLogger.setLevel(Level.TRACE);
     logAppender = new ListAppender<>();
     logAppender.start();
-    storeWebLogger.addAppender(logAppender);
+    repositoryLogger.addAppender(logAppender);
   }
 
   @AfterEach
   void tearDownLogCapture() {
-    storeWebLogger.detachAppender(logAppender);
+    repositoryLogger.detachAppender(logAppender);
   }
 
   @Nested
@@ -100,8 +99,8 @@ class OrganizationNeo4jRepositorySpec {
 
         organizationNodeFactory.when(() -> OrganizationNodeFactory.build(any(Organization.class)))
             .thenAnswer((InvocationOnMock invocation) -> {
-              Organization org = invocation.getArgument(0);
-              assertEquals(organization, org, "factory should receive the exact organization");
+              Organization actual = invocation.getArgument(0);
+              assertEquals(organization, actual, "factory should receive the exact organization");
 
               return organizationNode;
             });
@@ -113,9 +112,6 @@ class OrganizationNeo4jRepositorySpec {
         });
 
         repository.save(organization)
-            .doOnError(_ -> logAppender.list.stream()
-                .map(ILoggingEvent::getFormattedMessage)
-                .forEach(System.out::println))
             .block();
 
         organizationNodeFactory.verify(() -> OrganizationNodeFactory.build(organization));
@@ -147,9 +143,6 @@ class OrganizationNeo4jRepositorySpec {
       });
 
       repository.update(organization)
-          .doOnError(_ -> logAppender.list.stream()
-              .map(ILoggingEvent::getFormattedMessage)
-              .forEach(System.out::println))
           .block();
 
       verify(client).updateCertificates(ORGANIZATION_IDENTIFIER, ORGANIZATION_CERT_CLIENT, List.of(ORGANIZATION_CERT_INT1, ORGANIZATION_CERT_INT2));
@@ -178,9 +171,6 @@ class OrganizationNeo4jRepositorySpec {
       });
 
       repository.connectTrusts(organization)
-          .doOnError(_ -> logAppender.list.stream()
-              .map(ILoggingEvent::getFormattedMessage)
-              .forEach(System.out::println))
           .block();
 
       verify(client).createTrustsRelationship(ORGANIZATION_IDENTIFIER, TRUSTED_PARTY_ID);
@@ -210,9 +200,6 @@ class OrganizationNeo4jRepositorySpec {
             });
 
         repository.findByIdentifier(ORGANIZATION_IDENTIFIER)
-            .doOnError(_ -> logAppender.list.stream()
-                .map(ILoggingEvent::getFormattedMessage)
-                .forEach(System.out::println))
             .block();
 
         verify(client).getByIdentifier(ORGANIZATION_IDENTIFIER);
@@ -235,9 +222,6 @@ class OrganizationNeo4jRepositorySpec {
       });
 
       repository.existsByIdentifier(ORGANIZATION_IDENTIFIER)
-          .doOnError(_ -> logAppender.list.stream()
-              .map(ILoggingEvent::getFormattedMessage)
-              .forEach(System.out::println))
           .block();
 
       verify(client).countByIdentifier(ORGANIZATION_IDENTIFIER);
@@ -264,9 +248,6 @@ class OrganizationNeo4jRepositorySpec {
 
       repository.connectOwns(ORGANIZATION_IDENTIFIER)
           .apply(document)
-          .doOnError(_ -> logAppender.list.stream()
-              .map(ILoggingEvent::getFormattedMessage)
-              .forEach(System.out::println))
           .block();
 
       verify(client).createOwnsRelationship(ORGANIZATION_IDENTIFIER, DOCUMENT_IDENTIFIER);
