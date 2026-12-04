@@ -8,14 +8,13 @@ import org.commonprovenance.framework.store.model.GraphFormat;
 import org.commonprovenance.framework.store.model.Token;
 import org.commonprovenance.framework.store.persistence.finalizedProvComponent.model.factory.DocumentNodeFactory;
 import org.commonprovenance.framework.store.persistence.finalizedProvComponent.model.node.DocumentNode;
+import org.commonprovenanceframework.cpm.model.CpmDocument;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.openprovenance.prov.vanilla.QualifiedName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import cz.muni.fi.cpm.model.CpmDocument;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Neo4j Repository - EntityMapper")

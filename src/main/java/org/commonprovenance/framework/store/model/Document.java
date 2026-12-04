@@ -15,12 +15,12 @@ import org.commonprovenance.framework.store.exceptions.ApplicationException;
 import org.commonprovenance.framework.store.exceptions.InternalApplicationException;
 import org.commonprovenance.framework.store.exceptions.InvalidValueException;
 import org.commonprovenance.framework.store.exceptions.factory.ApplicationExceptionFactory;
+import org.commonprovenanceframework.cpm.model.CpmDocument;
+import org.commonprovenanceframework.cpm.model.ICpmFactory;
+import org.commonprovenanceframework.cpm.model.ICpmProvFactory;
 import org.openprovenance.prov.model.ProvFactory;
 import org.openprovenance.prov.model.interop.Formats;
 
-import cz.muni.fi.cpm.model.CpmDocument;
-import cz.muni.fi.cpm.model.ICpmFactory;
-import cz.muni.fi.cpm.model.ICpmProvFactory;
 import io.vavr.Function1;
 import io.vavr.control.Either;
 
@@ -135,6 +135,11 @@ public class Document extends DTOValidator implements
 
   public Optional<Token> getToken() {
     return token;
+  }
+
+  @Override
+  public String toString() {
+    return "Document [graph=" + graph + ", format=" + format + "]";
   }
 
 }

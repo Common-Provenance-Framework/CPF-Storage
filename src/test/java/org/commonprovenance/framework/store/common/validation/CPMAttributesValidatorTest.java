@@ -12,6 +12,12 @@ import org.commonprovenance.framework.store.exceptions.InvalidValueException;
 import org.commonprovenance.framework.store.model.Document;
 import org.commonprovenance.framework.store.model.GraphFormat;
 import org.commonprovenance.framework.store.model.Organization;
+import org.commonprovenanceframework.cpm.constants.CpmAttribute;
+import org.commonprovenanceframework.cpm.constants.CpmNamespaceConstants;
+import org.commonprovenanceframework.cpm.constants.CpmType;
+import org.commonprovenanceframework.cpm.merged.CpmMergedFactory;
+import org.commonprovenanceframework.cpm.model.CpmDocument;
+import org.commonprovenanceframework.cpm.vanilla.CpmProvFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,12 +32,6 @@ import org.openprovenance.prov.model.Statement;
 import org.openprovenance.prov.model.Type;
 import org.openprovenance.prov.vanilla.ProvFactory;
 
-import cz.muni.fi.cpm.constants.CpmAttribute;
-import cz.muni.fi.cpm.constants.CpmNamespaceConstants;
-import cz.muni.fi.cpm.constants.CpmType;
-import cz.muni.fi.cpm.merged.CpmMergedFactory;
-import cz.muni.fi.cpm.model.CpmDocument;
-import cz.muni.fi.cpm.vanilla.CpmProvFactory;
 import io.vavr.control.Either;
 
 @DisplayName("Validator - CPMAttributesValidator")

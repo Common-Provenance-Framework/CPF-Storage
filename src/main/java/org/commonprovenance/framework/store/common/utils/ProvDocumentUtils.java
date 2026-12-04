@@ -12,6 +12,8 @@ import org.commonprovenance.framework.store.exceptions.ApplicationException;
 import org.commonprovenance.framework.store.exceptions.InternalApplicationException;
 import org.commonprovenance.framework.store.exceptions.InvalidValueException;
 import org.commonprovenance.framework.store.model.HashFunction;
+import org.commonprovenanceframework.cpm.constants.CpmAttribute;
+import org.commonprovenanceframework.cpm.model.CpmUtilities;
 import org.openprovenance.prov.interop.InteropFramework;
 import org.openprovenance.prov.model.Document;
 import org.openprovenance.prov.model.HasOther;
@@ -19,8 +21,6 @@ import org.openprovenance.prov.model.QualifiedName;
 import org.openprovenance.prov.model.interop.Formats;
 import org.openprovenance.prov.model.interop.InteropMediaType;
 
-import cz.muni.fi.cpm.constants.CpmAttribute;
-import cz.muni.fi.cpm.model.CpmUtilities;
 import io.vavr.control.Either;
 
 public final class ProvDocumentUtils {

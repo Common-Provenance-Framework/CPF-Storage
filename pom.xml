@@ -21,13 +21,14 @@
     <java.version>25</java.version>
 
     <openprovenance.version>2.2.4</openprovenance.version>
-    <common.provenance.management.version>2.5.0</common.provenance.management.version>
+    <cpm.version>3.0.0</cpm.version>
     <bouncycastle.version>1.86</bouncycastle.version>
     <logstash.version>9.0</logstash.version>
     <json.schema.validator.version>3.0.8</json.schema.validator.version>
     <springdoc.version>3.1.1</springdoc.version>
     <vavr.version>1.0.1</vavr.version>
     <nimbus.version>10.10</nimbus.version>
+    <wiremock.version>3.13.1</wiremock.version>
 
     <test.argLine>
       -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar
@@ -84,22 +85,16 @@
       <optional>true</optional>
     </dependency>
 
-    <!-- Common Provenance Management -->
-    <!-- TODO - Use MVNRepo/Artifactory instead of locally maintaining JARs -->
+    <!-- Common Provenance Model -->
     <dependency>
-      <groupId>cz.muni.fi.cpm</groupId>
+      <groupId>org.commonprovenanceframework.cpm</groupId>
       <artifactId>cpm-core</artifactId>
-      <version>${common.provenance.management.version}</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/src/main/resources/CPF-Toolbox/cpm-core-2.5.0.jar</systemPath>
+      <version>${cpm.version}</version>
     </dependency>
-
     <dependency>
-      <groupId>cz.muni.fi.cpm</groupId>
+      <groupId>org.commonprovenanceframework.cpm</groupId>
       <artifactId>cpm-template</artifactId>
-      <version>${common.provenance.management.version}</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/src/main/resources/CPF-Toolbox/cpm-template-2.5.0.jar</systemPath>
+      <version>${cpm.version}</version>
     </dependency>
 
     <!-- Open provenance -->
@@ -170,6 +165,12 @@
       <artifactId>testcontainers-neo4j</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.wiremock</groupId>
+      <artifactId>wiremock-standalone</artifactId>
+      <version>${wiremock.version}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -177,9 +178,6 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
-        <configuration>
-          <includeSystemScope>true</includeSystemScope>
-        </configuration>
       </plugin>
 
       <plugin>
@@ -195,6 +193,7 @@
             <configuration>
               <sources>
                 <source>src/integration-test/java</source>
+                <source>src/sandbox/java</source>
               </sources>
             </configuration>
           </execution>
@@ -208,6 +207,9 @@
               <resources>
                 <resource>
                   <directory>src/integration-test/resources</directory>
+                </resource>
+                <resource>
+                  <directory>src/sandbox/resources</directory>
                 </resource>
               </resources>
             </configuration>
@@ -240,5 +242,25 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <profile>
+      <id>macos-arm-netty-dns</id>
+      <activation>
+        <os>
+          <family>mac</family>
+          <arch>aarch64</arch>
+        </os>
+      </activation>
+      <dependencies>
+        <dependency>
+          <groupId>io.netty</groupId>
+          <artifactId>netty-resolver-dns-native-macos</artifactId>
+          <classifier>osx-aarch_64</classifier>
+          <scope>runtime</scope>
+        </dependency>
+      </dependencies>
+    </profile>
+  </profiles>
 
 </project>

@@ -6,13 +6,13 @@ import java.util.List;
 
 import org.commonprovenance.framework.store.exceptions.ApplicationException;
 import org.commonprovenance.framework.store.exceptions.InvalidValueException;
+import org.commonprovenanceframework.cpm.model.CpmDocument;
+import org.commonprovenanceframework.cpm.model.INode;
 import org.openprovenance.prov.model.Activity;
 import org.openprovenance.prov.model.Document;
 import org.openprovenance.prov.model.Entity;
 import org.openprovenance.prov.model.QualifiedName;
 
-import cz.muni.fi.cpm.model.CpmDocument;
-import cz.muni.fi.cpm.model.INode;
 import io.vavr.control.Either;
 
 public interface HasCpmDocument<T extends HasCpmDocument<T>> {

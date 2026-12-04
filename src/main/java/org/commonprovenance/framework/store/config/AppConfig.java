@@ -2,15 +2,14 @@ package org.commonprovenance.framework.store.config;
 
 import org.commonprovenance.framework.store.common.composition.Reactor.ReactorComposition;
 import org.commonprovenance.framework.store.common.composition.EitherUtils.EitherComposition;
+import org.commonprovenanceframework.cpm.merged.CpmMergedFactory;
+import org.commonprovenanceframework.cpm.model.ICpmFactory;
+import org.commonprovenanceframework.cpm.model.ICpmProvFactory;
+import org.commonprovenanceframework.cpm.vanilla.CpmProvFactory;
 import org.openprovenance.prov.vanilla.ProvFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
-
-import cz.muni.fi.cpm.merged.CpmMergedFactory;
-import cz.muni.fi.cpm.model.ICpmFactory;
-import cz.muni.fi.cpm.model.ICpmProvFactory;
-import cz.muni.fi.cpm.vanilla.CpmProvFactory;
 
 @Configuration
 public class AppConfig {

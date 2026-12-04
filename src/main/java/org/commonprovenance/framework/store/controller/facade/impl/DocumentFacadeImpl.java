@@ -24,6 +24,9 @@ import org.commonprovenance.framework.store.service.persistence.MetaProvenanceCo
 import org.commonprovenance.framework.store.service.persistence.impl.FinalizedProvComponentServiceImpl;
 import org.commonprovenance.framework.store.service.web.store.StoreWebService;
 import org.commonprovenance.framework.store.service.web.trustedParty.TrustedPartyWebService;
+import org.commonprovenanceframework.cpm.model.CpmDocument;
+import org.commonprovenanceframework.cpm.model.ICpmFactory;
+import org.commonprovenanceframework.cpm.model.ICpmProvFactory;
 import org.openprovenance.prov.model.ProvFactory;
 import org.openprovenance.prov.model.interop.Formats;
 import org.slf4j.Logger;
@@ -31,9 +34,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import cz.muni.fi.cpm.model.CpmDocument;
-import cz.muni.fi.cpm.model.ICpmFactory;
-import cz.muni.fi.cpm.model.ICpmProvFactory;
 import io.vavr.control.Either;
 import reactor.core.publisher.Mono;
 
@@ -85,11 +85,8 @@ public class DocumentFacadeImpl implements DocumentFacade {
         .doOnNext(_ -> LOGGER.debug("{} Document has been deserialized and loaded.", LOG_PREFIX))
         .delayUntil(this.finalizedProvComponentServiceImpl::checkDocumentDoesNotExists)
         .doOnNext(_ -> LOGGER.debug("{} Document does not exists.", LOG_PREFIX))
-        .delayUntil(this.trustedPartyWebService.verifySignature(body.signature()))
-        .doOnNext(_ -> LOGGER.debug("{} Signature has been verified.", LOG_PREFIX))
         .delayUntil(MONO.liftEffectToMono(CPMAttributesValidator.validate(this.configuration)))
         .delayUntil(CPMChainValidator.validate(this.storeWebService))
-        // TODO: check hashes in connectors
         // TODO: check cpm constraints
         // TODO: check provenance constraints
         .doOnNext(_ -> LOGGER.debug("Document has been validated and considered as valid."))
@@ -102,8 +99,7 @@ public class DocumentFacadeImpl implements DocumentFacade {
         .delayUntil(this.metaComponentService::addTokenIntoMetaProvenanceComponent)
 
         .doOnNext(_ -> LOGGER.debug("MetaComponent stored"))
-        .flatMap(MONO.liftEffectToMono(TokenResponseFactory::buildFromOrganization))
-        .doOnNext(_ -> LOGGER.debug("Finito.."));
+        .flatMap(MONO.liftEffectToMono(TokenResponseFactory::buildFromOrganization));
   }
 
   @Override

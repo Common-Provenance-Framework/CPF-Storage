@@ -20,6 +20,7 @@ import org.commonprovenance.framework.store.persistence.metaComponent.model.node
 import org.commonprovenance.framework.store.persistence.metaComponent.model.node.BaseProvClassNode;
 import org.commonprovenance.framework.store.persistence.metaComponent.model.node.BundleNode;
 import org.commonprovenance.framework.store.persistence.metaComponent.model.node.EntityNode;
+import org.commonprovenanceframework.cpm.constants.CpmNamespaceConstants;
 import org.openprovenance.prov.model.Activity;
 import org.openprovenance.prov.model.Bundle;
 import org.openprovenance.prov.model.Document;
@@ -32,7 +33,6 @@ import org.openprovenance.prov.model.Statement;
 import org.openprovenance.prov.model.Type;
 import io.vavr.control.Either;
 
-import cz.muni.fi.cpm.constants.CpmNamespaceConstants;
 import reactor.core.publisher.Mono;
 
 public class NodeToProvFactory {
@@ -103,6 +103,11 @@ public class NodeToProvFactory {
                     return (Statement) wdf;
                   });
 
+              Stream<Statement> derivedStream = entityNode.getWasDerivedFrom().stream()
+                  .map(wdf -> (Statement) provFactory.newWasDerivedFrom(
+                      NodeToProvFactory.getStoreQN(entityNode.getIdentifier(), provDocument.getNamespace()),
+                      NodeToProvFactory.getStoreQN(wdf.getEntity().getIdentifier(), provDocument.getNamespace())));
+
               Stream<Statement> soStream = entityNode.getSpecializationOf().stream()
                   .map(so -> (Statement) provFactory.newSpecializationOf(
                       NodeToProvFactory.getStoreQN(entityNode.getIdentifier(), provDocument.getNamespace()),
@@ -120,7 +125,7 @@ public class NodeToProvFactory {
                       NodeToProvFactory.getStoreQN(entityNode.getIdentifier(), provDocument.getNamespace()),
                       NodeToProvFactory.getStoreQN(wgb.getActivity().getIdentifier(), provDocument.getNamespace())));
 
-              return Stream.of(wdfStream, soStream, watStream, wgbStream)
+              return Stream.of(wdfStream, derivedStream, soStream, watStream, wgbStream)
                   .flatMap(Function.identity());
             }
             return List.<Statement> of().stream();
