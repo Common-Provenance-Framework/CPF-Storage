@@ -126,26 +126,37 @@ class OrganizationNeo4jRepositorySpec {
     @Test
     @DisplayName("updates the organization certificates")
     void update_updatesCertificates() {
-      when(organization.getIdentifier()).thenReturn(ORGANIZATION_IDENTIFIER);
-      when(organization.getClientCertificate()).thenReturn(ORGANIZATION_CERT_CLIENT);
-      when(organization.getIntermediateCertificates()).thenReturn(List.of(ORGANIZATION_CERT_INT1, ORGANIZATION_CERT_INT2));
+      try (MockedStatic<OrganizationNodeFactory> organizationNodeFactory = mockStatic(OrganizationNodeFactory.class)) {
+        organizationNodeFactory.when(() -> OrganizationNodeFactory.build(any(Organization.class)))
+            .thenAnswer((InvocationOnMock invocation) -> {
+              Organization actual = invocation.getArgument(0);
+              assertEquals(organization, actual, "factory should receive the exact organization");
 
-      when(client.updateCertificates(anyString(), anyString(), anyList())).thenAnswer((InvocationOnMock invocation) -> {
-        String identifier = invocation.getArgument(0);
-        String clientCert = invocation.getArgument(1);
-        List<String> intermediateCerts = invocation.getArgument(2);
+              return organizationNode;
+            });
 
-        assertEquals(ORGANIZATION_IDENTIFIER, identifier, "client should receive the exact organization identifier");
-        assertEquals(ORGANIZATION_CERT_CLIENT, clientCert, "client should receive the exact client certificate");
-        assertIterableEquals(List.of(ORGANIZATION_CERT_INT1, ORGANIZATION_CERT_INT2), intermediateCerts, "client should receive the exact intermediate certificates");
+        when(organizationNode.identifier()).thenReturn(ORGANIZATION_IDENTIFIER);
+        when(organizationNode.clientCertificate()).thenReturn(ORGANIZATION_CERT_CLIENT);
+        when(organizationNode.intermediateCertificates()).thenReturn(List.of(ORGANIZATION_CERT_INT1, ORGANIZATION_CERT_INT2));
 
-        return Mono.just(true);
-      });
+        when(client.updateCertificates(anyString(), anyString(), anyList())).thenAnswer((InvocationOnMock invocation) -> {
+          String identifier = invocation.getArgument(0);
+          String clientCert = invocation.getArgument(1);
+          List<String> intermediateCerts = invocation.getArgument(2);
 
-      repository.update(organization)
-          .block();
+          assertEquals(ORGANIZATION_IDENTIFIER, identifier, "client should receive the exact organization identifier");
+          assertEquals(ORGANIZATION_CERT_CLIENT, clientCert, "client should receive the exact client certificate");
+          assertIterableEquals(List.of(ORGANIZATION_CERT_INT1, ORGANIZATION_CERT_INT2), intermediateCerts, "client should receive the exact intermediate certificates");
 
-      verify(client).updateCertificates(ORGANIZATION_IDENTIFIER, ORGANIZATION_CERT_CLIENT, List.of(ORGANIZATION_CERT_INT1, ORGANIZATION_CERT_INT2));
+          return Mono.just(true);
+        });
+
+        repository.update(organization)
+            .block();
+
+        organizationNodeFactory.verify(() -> OrganizationNodeFactory.build(organization));
+        verify(client).updateCertificates(ORGANIZATION_IDENTIFIER, ORGANIZATION_CERT_CLIENT, List.of(ORGANIZATION_CERT_INT1, ORGANIZATION_CERT_INT2));
+      }
     }
   }
 

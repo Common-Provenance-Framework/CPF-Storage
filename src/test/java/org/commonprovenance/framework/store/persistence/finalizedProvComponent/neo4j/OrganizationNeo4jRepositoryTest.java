@@ -245,6 +245,30 @@ class OrganizationNeo4jRepositoryTest {
       }
 
       @Test
+      @DisplayName("fails when no organization identifier is present")
+      void connectTrusts_failsWithoutOrgIdentifier() {
+        when(organization.getIdentifier()).thenReturn(null);
+
+        when(organization.getTrustedParty()).thenReturn(Optional.of(trustedParty));
+        when(trustedParty.getId()).thenReturn(TRUSTED_PARTY_ID);
+
+        StepVerifier.create(
+            repository.connectTrusts(organization),
+            StepVerifierOptions.create().scenarioName("should have no relationship to create"))
+            .verifyErrorSatisfies(exception -> {
+              assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
+              assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
+              assertEquals(
+                  "Organization identifier cannot be null.",
+                  exception.getMessage(),
+                  "should have the exact error message");
+
+              Throwable cause = exception.getCause();
+              assertNull(cause, "should not have a cause");
+            });
+      }
+
+      @Test
       @DisplayName("fails when no trusted party is present")
       void connectTrusts_failsWithoutTrustedParty() {
         when(organization.getTrustedParty()).thenReturn(Optional.empty());
@@ -257,6 +281,28 @@ class OrganizationNeo4jRepositoryTest {
               assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
               assertEquals(
                   "Trusted party has not been loaded into the organization yet.",
+                  exception.getMessage(),
+                  "should have the exact error message");
+
+              Throwable cause = exception.getCause();
+              assertNull(cause, "should not have a cause");
+            });
+      }
+
+      @Test
+      @DisplayName("fails when no trusted party id is present")
+      void connectTrusts_failsWithoutTrustedPartyName() {
+        when(organization.getTrustedParty()).thenReturn(Optional.of(trustedParty));
+        when(trustedParty.getId()).thenReturn(null);
+
+        StepVerifier.create(
+            repository.connectTrusts(organization),
+            StepVerifierOptions.create().scenarioName("should have no relationship to create"))
+            .verifyErrorSatisfies(exception -> {
+              assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
+              assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
+              assertEquals(
+                  "Trusted party name cannot be null.",
                   exception.getMessage(),
                   "should have the exact error message");
 
@@ -483,41 +529,6 @@ class OrganizationNeo4jRepositoryTest {
     @Nested
     @DisplayName("Error path")
     class ErrorPath {
-      @Test
-      @DisplayName("throws an internal application exception for a null organization identifier")
-      void connectOwns_throwsInternalApplicationExceptionForNullOrganizationIdentifier() {
-        when(document.getIdentifier()).thenReturn(Either.right(DOCUMENT_IDENTIFIER));
-
-        StepVerifier.create(
-            repository.connectOwns(null).apply(document),
-            StepVerifierOptions.create().scenarioName("should reject a null organization identifier"))
-            .verifyErrorSatisfies(exception -> {
-              assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
-              assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
-              assertEquals(
-                  "Organization identifier cannot be null.",
-                  exception.getMessage(),
-                  "should have the exact error message");
-            });
-      }
-
-      @Test
-      @DisplayName("throws an internal application exception for a null document identifier")
-      void connectOwns_throwsInternalApplicationExceptionForNullDocumentIdentifier() {
-        when(document.getIdentifier()).thenReturn(Either.right(null));
-
-        StepVerifier.create(
-            repository.connectOwns(ORGANIZATION_IDENTIFIER).apply(document),
-            StepVerifierOptions.create().scenarioName("should reject a document without an identifier"))
-            .verifyErrorSatisfies(exception -> {
-              assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
-              assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
-              assertEquals(
-                  "Document identifier cannot be null.",
-                  exception.getMessage(),
-                  "should have the exact error message");
-            });
-      }
 
       @Test
       @DisplayName("maps an Owns relationship failure to an internal application exception")

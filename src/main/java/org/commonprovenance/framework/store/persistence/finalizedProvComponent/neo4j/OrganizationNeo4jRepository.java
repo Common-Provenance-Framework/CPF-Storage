@@ -1,10 +1,12 @@
 package org.commonprovenance.framework.store.persistence.finalizedProvComponent.neo4j;
 
+import static org.commonprovenance.framework.store.common.composition.EitherUtils.EITHER;
 import static org.commonprovenance.framework.store.common.composition.Reactor.MONO;
 
 import java.util.NoSuchElementException;
 import java.util.function.Function;
 
+import org.commonprovenance.framework.store.exceptions.ApplicationException;
 import org.commonprovenance.framework.store.exceptions.ConflictException;
 import org.commonprovenance.framework.store.exceptions.InternalApplicationException;
 import org.commonprovenance.framework.store.exceptions.NotFoundException;
@@ -20,6 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import io.vavr.control.Either;
 import reactor.core.publisher.Mono;
 
 @Repository
@@ -39,40 +42,57 @@ public class OrganizationNeo4jRepository implements OrganizationRepository {
         .map(OrganizationNodeFactory::build)
         .flatMap(client::save)
         .then()
-        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization has been saved to the database."))
-        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Organization could not be saved to the database.\n" + throwable.getMessage()))
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization with identifier '"
+            + organization.getIdentifier()
+            + "' has been saved to the database."))
+        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Organization with identifier '"
+            + organization.getIdentifier()
+            + "' could not be saved to the database.\n"
+            + throwable.getMessage()))
         .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Organization could not be saved to the database.")));
   }
 
   @Override
   public Mono<Void> update(Organization organization) {
-    return client.updateCertificates(
-        organization.getIdentifier(),
-        organization.getClientCertificate(),
-        organization.getIntermediateCertificates())
+    return Mono.just(organization)
+        .map(OrganizationNodeFactory::build)
+        .flatMap(node -> client.updateCertificates(
+            node.identifier(),
+            node.clientCertificate(),
+            node.intermediateCertificates()))
         .then()
-        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization has been updated in the database."))
-        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Organization could not be updated in the database.\n" + throwable.getMessage()))
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization with identifier '"
+            + organization.getIdentifier()
+            + "' has been updated in the database."))
+        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Organization with identifier '"
+            + organization.getIdentifier()
+            + "' could not be updated in the database.\n"
+            + throwable.getMessage()))
         .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Organization could not be updated in the database.")));
   }
 
   @Override
   public Mono<Void> connectTrusts(Organization organization) {
     return MONO.combineM(
-        Mono.just(organization)
-            .map(Organization::getIdentifier),
-        Mono.just(organization)
-            .flatMap(MONO.liftOptionalToMono(Organization::getTrustedParty))
-            .switchIfEmpty(Mono.error(() -> new InternalApplicationException("Trusted party has not been loaded into the organization yet.")))
-            .map(TrustedParty::getId),
+        MONO.fromEither(Either.<ApplicationException, Organization> right(organization)
+            .map(Organization::getIdentifier)
+            .flatMap(EITHER.makeSureNotNullWithMessage("Organization identifier cannot be null."))),
+        MONO.fromEither(Either.<ApplicationException, Organization> right(organization)
+            .flatMap(EITHER.liftEitherOptional(Organization::getTrustedParty,
+                _ -> new InternalApplicationException("Trusted party has not been loaded into the organization yet.")))
+            .map(TrustedParty::getId)
+            .flatMap(EITHER.makeSureNotNullWithMessage("Trusted party name cannot be null."))),
         client::createTrustsRelationship)
         .then()
-        .doOnSuccess(_ -> LOGGER.trace(
-            LOG_PREFIX + "Organization with identifier '" + organization.getIdentifier() + "' has been connected to trusted party with name '"
-                + organization.getTrustedParty().map(TrustedParty::getId).orElse("unknown") + "'."))
-        .doOnError(throwable -> LOGGER.error(
-            LOG_PREFIX + "Organization with identifier '" + organization.getIdentifier() + "' could not be connected to trusted party with name '"
-                + organization.getTrustedParty().map(TrustedParty::getId).orElse("unknown") + "'.\n" + throwable.getMessage()))
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization with identifier '"
+            + organization.getIdentifier()
+            + "' has been connected to trusted party with name '"
+            + organization.getTrustedParty().map(TrustedParty::getId).orElse("unknown") + "'."))
+        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Organization with identifier '"
+            + organization.getIdentifier()
+            + "' could not be connected to trusted party with name '"
+            + organization.getTrustedParty().map(TrustedParty::getId).orElse("unknown") + "'.\n"
+            + throwable.getMessage()))
         .onErrorMap(ApplicationExceptionFactory.handleThrowable(
             new InternalApplicationException("Organization could not be connected to trusted party.")));
   }
@@ -121,22 +141,16 @@ public class OrganizationNeo4jRepository implements OrganizationRepository {
 
   @Override
   public Function<Document, Mono<Void>> connectOwns(String identifier) {
-    return (Document document) -> MONO.combineM(
-        MONO.<String> makeSureNotNullWithMessage("Organization identifier cannot be null.")
-            .apply(identifier),
-        Mono.justOrEmpty(document)
-            .flatMap(MONO.liftEffectToMono(Document::getIdentifier, new InternalApplicationException("Document identifier cannot be null."))),
-        client::createOwnsRelationship)
+    return (Document document) -> MONO.fromEither(document.getIdentifier())
+        .flatMap(documentIdentifier -> client.createOwnsRelationship(identifier, documentIdentifier))
         .then()
-        .doOnSuccess(_ -> LOGGER.trace(
-            LOG_PREFIX + "Organization with identifier '" + identifier
-                + "' has been connected to document with identifier '"
-                + document.getIdentifier().get() + "'."))
-        .doOnError(throwable -> LOGGER.error(
-            LOG_PREFIX + "Organization with identifier '" + identifier
-                + "' could not be connected to document with identifier '"
-                + document.getIdentifier().getOrElse("unknown") + "'.\n"
-                + throwable.getMessage()))
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization with identifier '" + identifier
+            + "' has been connected to document with identifier '"
+            + document.getIdentifier().get() + "'."))
+        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Organization with identifier '" + identifier
+            + "' could not be connected to document with identifier '"
+            + document.getIdentifier().getOrElse("unknown") + "'.\n"
+            + throwable.getMessage()))
         .onErrorMap(ApplicationExceptionFactory.handleThrowable(
             new InternalApplicationException("Organization could not be connected to document.")));
   }

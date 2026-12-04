@@ -21,7 +21,8 @@ public interface HasCpmDocument<T extends HasCpmDocument<T>> {
   default Either<ApplicationException, String> getIdentifier() {
     return getCpmDocument()
         .map(CpmDocument::getBundleId)
-        .map(QualifiedName::getLocalPart);
+        .map(QualifiedName::getLocalPart)
+        .flatMap(EITHER.makeSureNotNullWithMessage("Document identifier cannot be null."));
   }
 
   default Either<ApplicationException, Document> getProvDocument() {
