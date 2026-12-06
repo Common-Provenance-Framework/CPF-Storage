@@ -3,6 +3,7 @@ replicaCount: 1
 image:
   repository: cerit.io/commonprovenanceframework/cpf-storage
   tag: ""
+  digest: ""
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
