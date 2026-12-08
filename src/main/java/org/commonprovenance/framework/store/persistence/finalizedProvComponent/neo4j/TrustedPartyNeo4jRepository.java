@@ -35,9 +35,9 @@ public class TrustedPartyNeo4jRepository implements TrustedPartyRepository {
         .map(TrustedPartyNodeFactory::build)
         .flatMap(client::save)
         .then()
-        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Trusted Party has been saved into DB."))
-        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Trusted Party has not been saved into DB!\n" + throwable.getMessage()))
-        .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Trusted Party has not been saved into DB!")));
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Trusted party was saved to the database."))
+        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Failed to save trusted party to the database.\n" + throwable.getMessage()))
+        .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Failed to save trusted party to the database.")));
   }
 
   @Override
@@ -46,21 +46,21 @@ public class TrustedPartyNeo4jRepository implements TrustedPartyRepository {
         .single()
         .onErrorMap(
             NoSuchElementException.class,
-            _ -> new NotFoundException("TrustedParty with name '" + name + "' has not been found!"))
+            _ -> new NotFoundException("Trusted party with name '" + name + "' was not found."))
         .onErrorMap(
             IndexOutOfBoundsException.class,
-            _ -> new ConflictException("There is more then one TrustedParty with name '" + name + "'!"))
+            _ -> new ConflictException("More than one trusted party was found with name '" + name + "'."))
         .flatMap(client::findById)
-        .switchIfEmpty(Mono.error(() -> new NotFoundException("TrustedParty with name '" + name + "' has not found!")))
+        .switchIfEmpty(Mono.error(() -> new NotFoundException("Trusted party with name '" + name + "' was not found.")))
         .map(TrustedPartyFactory::build)
-        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Trusted Party with name '" + name + "' has been found."))
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Found trusted party with name '" + name + "'."))
         .doOnError(throwable -> {
           if (throwable instanceof NotFoundException notFound)
             LOGGER.trace(LOG_PREFIX + notFound.getMessage());
           else
-            LOGGER.error(LOG_PREFIX + "Search Trusted Party with name '" + name + "' failed!\n" + throwable.getMessage());
+            LOGGER.error(LOG_PREFIX + "Failed to find trusted party with name '" + name + "'.\n" + throwable.getMessage());
         })
-        .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Search Trusted Party with name '" + name + "' has been failed!")));
+        .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Failed to find trusted party with name '" + name + "'.")));
   }
 
   @Override
@@ -69,21 +69,21 @@ public class TrustedPartyNeo4jRepository implements TrustedPartyRepository {
         .single()
         .onErrorMap(
             NoSuchElementException.class,
-            _ -> new NotFoundException("Default TrustedParty has not been found!"))
+            _ -> new NotFoundException("The default trusted party was not found."))
         .onErrorMap(
             IndexOutOfBoundsException.class,
-            _ -> new ConflictException("There is more then one default TrustedParty!"))
+            _ -> new ConflictException("More than one default trusted party was found."))
         .flatMap(client::findById)
-        .switchIfEmpty(Mono.error(() -> new NotFoundException("Default TrustedParty has not been found!")))
+        .switchIfEmpty(Mono.error(() -> new NotFoundException("The default trusted party was not found.")))
         .map(TrustedPartyFactory::build)
-        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Default TrustedParty has been found."))
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Found the default trusted party."))
         .doOnError(throwable -> {
           if (throwable instanceof NotFoundException notFound)
             LOGGER.trace(LOG_PREFIX + notFound.getMessage());
           else
-            LOGGER.error(LOG_PREFIX + "Search default Trusted Party has been failed!\n" + throwable.getMessage());
+            LOGGER.error(LOG_PREFIX + "Failed to find the default trusted party.\n" + throwable.getMessage());
         })
-        .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Search default Trusted Party has been failed!")));
+        .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Failed to find the default trusted party.")));
   }
 
   @Override
@@ -92,20 +92,20 @@ public class TrustedPartyNeo4jRepository implements TrustedPartyRepository {
         .single()
         .onErrorMap(
             NoSuchElementException.class,
-            _ -> new NotFoundException("Trusted Party for organization with identifier '" + organizationIdentifier + "' has not been found!"))
+            _ -> new NotFoundException("Trusted party for organization with identifier '" + organizationIdentifier + "' was not found."))
         .onErrorMap(
             IndexOutOfBoundsException.class,
-            _ -> new ConflictException("Organization with identifier '" + organizationIdentifier + "' has more then one TrustedParty!"))
+            _ -> new ConflictException("More than one trusted party was found for organization with identifier '" + organizationIdentifier + "'."))
         .map(TrustedPartyFactory::build)
-        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Trusted Party for organization with identifier '" + organizationIdentifier + "' has been found."))
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Found trusted party for organization with identifier '" + organizationIdentifier + "'."))
         .doOnError(throwable -> {
           if (throwable instanceof NotFoundException notFound)
             LOGGER.trace(LOG_PREFIX + notFound.getMessage());
           else
-            LOGGER.error(LOG_PREFIX + "Search Trusted Party for organization with identifier '" + organizationIdentifier + "' has been failed!\n" + throwable.getMessage());
+            LOGGER.error(LOG_PREFIX + "Failed to find trusted party for organization with identifier '" + organizationIdentifier + "'.\n" + throwable.getMessage());
         })
         .onErrorMap(ApplicationExceptionFactory.handleThrowable(
-            new InternalApplicationException("Search Trusted Party for organization with identifier '" + organizationIdentifier + "' has been failed!")));
+            new InternalApplicationException("Failed to find trusted party for organization with identifier '" + organizationIdentifier + "'.")));
   }
 
   @Override
@@ -114,21 +114,21 @@ public class TrustedPartyNeo4jRepository implements TrustedPartyRepository {
         .single()
         .onErrorMap(
             NoSuchElementException.class,
-            _ -> new NotFoundException("Organization with identifier '" + organizationIdentifier + "' has no TrustedParty!"))
+            _ -> new NotFoundException("Trusted party for organization with identifier '" + organizationIdentifier + "' was not found."))
         .onErrorMap(
             IndexOutOfBoundsException.class,
-            _ -> new ConflictException("Organization with identifier '" + organizationIdentifier + "' has more then one TrustedParty!"))
+            _ -> new ConflictException("More than one trusted party was found for organization with identifier '" + organizationIdentifier + "'."))
         .flatMap(client::findUrlById)
-        .switchIfEmpty(Mono.error(() -> new NotFoundException("Trusted Party URL for organization with identifier '" + organizationIdentifier + "' has not been found!")))
-        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Trusted Party URL for organization with identifier '" + organizationIdentifier + "' has been found."))
+        .switchIfEmpty(Mono.error(() -> new NotFoundException("Trusted party URL for organization with identifier '" + organizationIdentifier + "' was not found.")))
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Found trusted party URL for organization with identifier '" + organizationIdentifier + "'."))
         .doOnError(throwable -> {
           if (throwable instanceof NotFoundException notFound)
             LOGGER.trace(LOG_PREFIX + notFound.getMessage());
           else
-            LOGGER.error(LOG_PREFIX + "Search Trusted Party URL for organization with identifier '" + organizationIdentifier + "' has been failed!\n" + throwable.getMessage());
+            LOGGER.error(LOG_PREFIX + "Failed to find trusted party URL for organization with identifier '" + organizationIdentifier + "'.\n" + throwable.getMessage());
         })
         .onErrorMap(ApplicationExceptionFactory.handleThrowable(
-            new InternalApplicationException("Search Trusted Party URL for organization with identifier '" + organizationIdentifier + "' has been failed!")));
+            new InternalApplicationException("Failed to find trusted party URL for organization with identifier '" + organizationIdentifier + "'.")));
   }
 
 }
