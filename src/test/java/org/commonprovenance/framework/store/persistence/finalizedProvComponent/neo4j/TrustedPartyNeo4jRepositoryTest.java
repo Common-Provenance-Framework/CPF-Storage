@@ -143,8 +143,8 @@ class TrustedPartyNeo4jRepositoryTest {
     @DisplayName("Error path")
     class ErrorPath {
       @Test
-      @DisplayName("throws not found when no trusted party ID exists for the name")
-      void findByName_throwsNotFoundWhenIdDoesNotExist() {
+      @DisplayName("signals not found when no trusted party ID exists for the name")
+      void findByName_signalsNotFoundWhenIdDoesNotExist() {
         when(client.findIdByName(TRUSTED_PARTY_NAME)).thenReturn(Flux.empty());
 
         StepVerifier.create(repository.findByName(TRUSTED_PARTY_NAME))
@@ -161,8 +161,8 @@ class TrustedPartyNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("throws conflict when multiple trusted party IDs exist for the name")
-      void findByName_throwsConflictWhenMultipleIdsExist() {
+      @DisplayName("signals a conflict when multiple trusted party IDs exist for the name")
+      void findByName_signalsConflictWhenMultipleIdsExist() {
         when(client.findIdByName(TRUSTED_PARTY_NAME)).thenReturn(Flux.just(TRUSTED_PARTY_ID, TRUSTED_PARTY_ID_2));
 
         StepVerifier.create(repository.findByName(TRUSTED_PARTY_NAME))
@@ -179,8 +179,8 @@ class TrustedPartyNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("throws not found when the trusted party node does not exist")
-      void findByName_throwsNotFoundWhenNodeDoesNotExist() {
+      @DisplayName("signals not found when the trusted party node does not exist")
+      void findByName_signalsNotFoundWhenNodeDoesNotExist() {
         when(client.findIdByName(TRUSTED_PARTY_NAME)).thenReturn(Flux.just(TRUSTED_PARTY_ID));
         when(client.findById(TRUSTED_PARTY_ID)).thenReturn(Mono.empty());
 
@@ -199,14 +199,14 @@ class TrustedPartyNeo4jRepositoryTest {
 
       @Test
       @DisplayName("maps a trusted party ID lookup failure to an internal application exception")
-      void getTokenByDocumentIdentifier_mapsTokenIdLookupFailureToInternalApplicationException() {
-        final String MESSAGE = "Token ID lookup failed.";
+      void findByName_mapsTrustedPartyIdLookupFailureToInternalApplicationException() {
+        final String MESSAGE = "Trusted party ID lookup failed.";
         when(client.findIdByName(TRUSTED_PARTY_NAME))
             .thenReturn(Flux.error(() -> new OptimisticLockingFailureException(MESSAGE)));
 
         StepVerifier.create(
             repository.findByName(TRUSTED_PARTY_NAME),
-            StepVerifierOptions.create().scenarioName("should map the token ID lookup failure"))
+            StepVerifierOptions.create().scenarioName("should map the trusted party ID lookup failure"))
             .verifyErrorSatisfies(exception -> {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
@@ -248,8 +248,8 @@ class TrustedPartyNeo4jRepositoryTest {
     @DisplayName("Error path")
     class ErrorPath {
       @Test
-      @DisplayName("throws not found when no default trusted party exists")
-      void findDefault_throwsNotFoundWhenIdDoesNotExist() {
+      @DisplayName("signals not found when no default trusted party exists")
+      void findDefault_signalsNotFoundWhenIdDoesNotExist() {
         when(client.findDefaultId()).thenReturn(Flux.empty());
 
         StepVerifier.create(repository.findDefault())
@@ -264,8 +264,8 @@ class TrustedPartyNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("throws conflict when multiple default trusted parties exist")
-      void findDefault_throwsConflictWhenMultipleIdsExist() {
+      @DisplayName("signals a conflict when multiple default trusted parties exist")
+      void findDefault_signalsConflictWhenMultipleIdsExist() {
         when(client.findDefaultId()).thenReturn(Flux.just(TRUSTED_PARTY_ID, TRUSTED_PARTY_ID_2));
 
         StepVerifier.create(repository.findDefault())
@@ -280,8 +280,8 @@ class TrustedPartyNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("throws not found when the default trusted party node does not exist")
-      void findDefault_throwsNotFoundWhenNodeDoesNotExist() {
+      @DisplayName("signals not found when the default trusted party node does not exist")
+      void findDefault_signalsNotFoundWhenNodeDoesNotExist() {
         when(client.findDefaultId()).thenReturn(Flux.just(TRUSTED_PARTY_ID));
         when(client.findById(TRUSTED_PARTY_ID)).thenReturn(Mono.empty());
 
@@ -298,14 +298,14 @@ class TrustedPartyNeo4jRepositoryTest {
 
       @Test
       @DisplayName("maps a default trusted party ID lookup failure to an internal application exception")
-      void getTokenByDocumentIdentifier_mapsTokenIdLookupFailureToInternalApplicationException() {
-        final String MESSAGE = "Token ID lookup failed.";
+      void findDefault_mapsDefaultTrustedPartyIdLookupFailureToInternalApplicationException() {
+        final String MESSAGE = "Default trusted party ID lookup failed.";
         when(client.findDefaultId())
             .thenReturn(Flux.error(() -> new OptimisticLockingFailureException(MESSAGE)));
 
         StepVerifier.create(
             repository.findDefault(),
-            StepVerifierOptions.create().scenarioName("should map the token ID lookup failure"))
+            StepVerifierOptions.create().scenarioName("should map the default trusted party ID lookup failure"))
             .verifyErrorSatisfies(exception -> {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
@@ -347,8 +347,8 @@ class TrustedPartyNeo4jRepositoryTest {
     @DisplayName("Error path")
     class ErrorPath {
       @Test
-      @DisplayName("throws not found when the organization has no trusted party")
-      void findByOrganizationIdentifier_throwsNotFoundWhenNoTrustedPartyExists() {
+      @DisplayName("signals not found when no trusted party is found for the organization identifier")
+      void findByOrganizationIdentifier_signalsNotFoundWhenNoTrustedPartyExists() {
         when(client.findByOrganizationIdentifier(ORGANIZATION_IDENTIFIER)).thenReturn(Flux.empty());
 
         StepVerifier.create(repository.findByOrganizationIdentifier(ORGANIZATION_IDENTIFIER))
@@ -365,8 +365,8 @@ class TrustedPartyNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("throws conflict when multiple trusted parties are associated with the organization")
-      void findByOrganizationIdentifier_throwsConflictWhenMultipleTrustedPartiesExist() {
+      @DisplayName("signals a conflict when multiple trusted parties are associated with the organization")
+      void findByOrganizationIdentifier_signalsConflictWhenMultipleTrustedPartiesExist() {
         when(client.findByOrganizationIdentifier(ORGANIZATION_IDENTIFIER))
             .thenReturn(Flux.just(trustedPartyNode(), trustedPartyNode().withName(TRUSTED_PARTY_NAME_2)));
 
@@ -384,15 +384,15 @@ class TrustedPartyNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("maps a token ID lookup failure to an internal application exception")
-      void getTokenByDocumentIdentifier_mapsTokenIdLookupFailureToInternalApplicationException() {
-        final String MESSAGE = "Token ID lookup failed.";
+      @DisplayName("maps a trusted party lookup failure to an internal application exception")
+      void findByOrganizationIdentifier_mapsTrustedPartyLookupFailureToInternalApplicationException() {
+        final String MESSAGE = "Trusted party lookup failed.";
         when(client.findByOrganizationIdentifier(ORGANIZATION_IDENTIFIER))
             .thenReturn(Flux.error(() -> new OptimisticLockingFailureException(MESSAGE)));
 
         StepVerifier.create(
             repository.findByOrganizationIdentifier(ORGANIZATION_IDENTIFIER),
-            StepVerifierOptions.create().scenarioName("should map the token ID lookup failure"))
+            StepVerifierOptions.create().scenarioName("should map the trusted party lookup failure"))
             .verifyErrorSatisfies(exception -> {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
@@ -434,8 +434,8 @@ class TrustedPartyNeo4jRepositoryTest {
     @DisplayName("Error path")
     class ErrorPath {
       @Test
-      @DisplayName("throws not found when the organization has no trusted party")
-      void findUrlByOrganizationIdentifier_throwsNotFoundWhenIdDoesNotExist() {
+      @DisplayName("signals not found when no trusted party ID is found for the organization identifier")
+      void findUrlByOrganizationIdentifier_signalsNotFoundWhenIdDoesNotExist() {
         when(client.findIdByOrganizationIdentifier(ORGANIZATION_IDENTIFIER)).thenReturn(Flux.empty());
 
         StepVerifier.create(repository.findUrlByOrganizationIdentifier(ORGANIZATION_IDENTIFIER))
@@ -452,8 +452,8 @@ class TrustedPartyNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("throws conflict when multiple trusted parties are associated with the organization")
-      void findUrlByOrganizationIdentifier_throwsConflictWhenMultipleIdsExist() {
+      @DisplayName("signals a conflict when multiple trusted parties are associated with the organization")
+      void findUrlByOrganizationIdentifier_signalsConflictWhenMultipleIdsExist() {
         when(client.findIdByOrganizationIdentifier(ORGANIZATION_IDENTIFIER))
             .thenReturn(Flux.just(TRUSTED_PARTY_ID, TRUSTED_PARTY_ID_2));
 
@@ -471,8 +471,8 @@ class TrustedPartyNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("throws not found when the trusted party URL does not exist")
-      void findUrlByOrganizationIdentifier_throwsNotFoundWhenUrlDoesNotExist() {
+      @DisplayName("signals not found when the trusted party URL does not exist")
+      void findUrlByOrganizationIdentifier_signalsNotFoundWhenUrlDoesNotExist() {
         when(client.findIdByOrganizationIdentifier(ORGANIZATION_IDENTIFIER)).thenReturn(Flux.just(TRUSTED_PARTY_ID));
         when(client.findUrlById(TRUSTED_PARTY_ID)).thenReturn(Mono.empty());
 
@@ -491,14 +491,14 @@ class TrustedPartyNeo4jRepositoryTest {
 
       @Test
       @DisplayName("maps a trusted party ID lookup failure to an internal application exception")
-      void getTokenByDocumentIdentifier_mapsTokenIdLookupFailureToInternalApplicationException() {
-        final String MESSAGE = "Token ID lookup failed.";
+      void findUrlByOrganizationIdentifier_mapsTrustedPartyIdLookupFailureToInternalApplicationException() {
+        final String MESSAGE = "Trusted party ID lookup failed.";
         when(client.findIdByOrganizationIdentifier(ORGANIZATION_IDENTIFIER))
             .thenReturn(Flux.error(() -> new OptimisticLockingFailureException(MESSAGE)));
 
         StepVerifier.create(
             repository.findUrlByOrganizationIdentifier(ORGANIZATION_IDENTIFIER),
-            StepVerifierOptions.create().scenarioName("should map the token ID lookup failure"))
+            StepVerifierOptions.create().scenarioName("should map the trusted party ID lookup failure"))
             .verifyErrorSatisfies(exception -> {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");

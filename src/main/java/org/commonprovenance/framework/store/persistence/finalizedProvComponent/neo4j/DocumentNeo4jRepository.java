@@ -37,9 +37,9 @@ public class DocumentNeo4jRepository implements DocumentRepository {
         .map(DocumentNodeFactory::buildWithRelations)
         .flatMap(client::save)
         .then()
-        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Document has been saved into DB."))
-        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Document has not been saved into DB!\n" + throwable.getMessage()))
-        .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Document has not been saved into DB!")));
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Document was saved to the database."))
+        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Failed to save document to the database.\n" + throwable.getMessage()))
+        .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Failed to save document to the database.")));
   }
 
   @Override
@@ -49,21 +49,21 @@ public class DocumentNeo4jRepository implements DocumentRepository {
         .single()
         .onErrorMap(
             NoSuchElementException.class,
-            _ -> new NotFoundException("Document with identifier '" + identifier + "' has not been found!"))
+            _ -> new NotFoundException("Document with identifier '" + identifier + "' was not found."))
         .onErrorMap(
             IndexOutOfBoundsException.class,
-            _ -> new ConflictException("There is more then one document with identifier '" + identifier + "'!"))
+            _ -> new ConflictException("More than one document has identifier '" + identifier + "'."))
         .flatMap(client::findById)
-        .switchIfEmpty(Mono.error(() -> new NotFoundException("Document with identifier '" + identifier + "' has not been found!")))
+        .switchIfEmpty(Mono.error(() -> new NotFoundException("Document with identifier '" + identifier + "' was not found.")))
         .flatMap(MONO.liftEffectToMono(DocumentFactory::buildWithRelations))
-        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Document with identifier '" + identifier + "' has been found."))
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Found document with identifier '" + identifier + "'."))
         .doOnError(throwable -> {
           if (throwable instanceof NotFoundException notFound)
             LOGGER.trace(LOG_PREFIX + notFound.getMessage());
           else
-            LOGGER.error(LOG_PREFIX + "Search Document with identifier '" + identifier + "' has been failed!\n" + throwable.getMessage());
+            LOGGER.error(LOG_PREFIX + "Failed to find document with identifier '" + identifier + "'.\n" + throwable.getMessage());
         })
-        .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Search Document with identifier '" + identifier + "' has been failed!")));
+        .onErrorMap(ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Failed to find document with identifier '" + identifier + "'.")));
   }
 
   @Override
@@ -72,17 +72,17 @@ public class DocumentNeo4jRepository implements DocumentRepository {
         .flatMap(client::countByIdentifier)
         .flatMap(MONO.<Integer> makeSure(
             occurrence -> occurrence == 0 || occurrence == 1,
-            occurrence -> new ConflictException("There is more then one document with identifier '" + identifier + "'!")))
+            occurrence -> new ConflictException("More than one document has identifier '" + identifier + "'.")))
         .map(occurrence -> occurrence == 1)
         .doOnSuccess(exists -> {
           if (exists)
             LOGGER.trace(LOG_PREFIX + "Document with identifier '" + identifier + "' exists.");
           else
-            LOGGER.trace(LOG_PREFIX + "Document with identifier '" + identifier + "' not exists.");
+            LOGGER.trace(LOG_PREFIX + "Document with identifier '" + identifier + "' does not exist.");
         })
-        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Document existence validation with identifier '" + identifier + "' has been failed!\n" + throwable.getMessage()))
+        .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Document existence validation for identifier '" + identifier + "' failed.\n" + throwable.getMessage()))
         .onErrorMap(
-            ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Document existence validation with identifier '" + identifier + "' has been failed!")));
+            ApplicationExceptionFactory.handleThrowable(new InternalApplicationException("Document existence validation for identifier '" + identifier + "' failed.")));
   }
 
   @Override
@@ -92,20 +92,20 @@ public class DocumentNeo4jRepository implements DocumentRepository {
         .onErrorMap(
             NoSuchElementException.class,
             _ -> new NotFoundException(
-                "Document with identifier '" + identifier + "' has not been found, or is not associated with any Organization!"))
+                "Document with identifier '" + identifier + "' was not found or is not associated with an organization."))
         .onErrorMap(
             IndexOutOfBoundsException.class,
             _ -> new ConflictException(
-                "There is more then one Organizations associated with Document identifier '" + identifier + "'!"))
-        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization identifier for Document with identifier '" + identifier + "' has been found."))
+                "More than one organization is associated with document identifier '" + identifier + "'."))
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Found organization identifier for document with identifier '" + identifier + "'."))
         .doOnError(throwable -> {
           if (throwable instanceof NotFoundException notFound)
             LOGGER.trace(LOG_PREFIX + notFound.getMessage());
           else
-            LOGGER.error(LOG_PREFIX + "Organization identifier for Document with identifier '" + identifier + "' has not been found!\n" + throwable.getMessage());
+            LOGGER.error(LOG_PREFIX + "Failed to find organization identifier for document with identifier '" + identifier + "'.\n" + throwable.getMessage());
         })
         .onErrorMap(ApplicationExceptionFactory.handleThrowable(
-            new InternalApplicationException("Organization identifier for Document with identifier '" + identifier + "' has not been found!")));
+            new InternalApplicationException("Failed to find organization identifier for document with identifier '" + identifier + "'.")));
 
   }
 

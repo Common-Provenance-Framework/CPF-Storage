@@ -44,7 +44,7 @@ public class OrganizationNeo4jRepository implements OrganizationRepository {
         .then()
         .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization with identifier '"
             + organization.getIdentifier()
-            + "' has been saved to the database."))
+            + "' was saved to the database."))
         .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Organization with identifier '"
             + organization.getIdentifier()
             + "' could not be saved to the database.\n"
@@ -63,7 +63,7 @@ public class OrganizationNeo4jRepository implements OrganizationRepository {
         .then()
         .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization with identifier '"
             + organization.getIdentifier()
-            + "' has been updated in the database."))
+            + "' was updated in the database."))
         .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Organization with identifier '"
             + organization.getIdentifier()
             + "' could not be updated in the database.\n"
@@ -86,7 +86,7 @@ public class OrganizationNeo4jRepository implements OrganizationRepository {
         .then()
         .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization with identifier '"
             + organization.getIdentifier()
-            + "' has been connected to trusted party with name '"
+            + "' was connected to trusted party with name '"
             + organization.getTrustedParty().map(TrustedParty::getId).orElse("unknown") + "'."))
         .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Organization with identifier '"
             + organization.getIdentifier()
@@ -109,7 +109,7 @@ public class OrganizationNeo4jRepository implements OrganizationRepository {
             IndexOutOfBoundsException.class,
             _ -> new ConflictException("More than one organization has identifier '" + identifier + "'."))
         .map(OrganizationFactory::build)
-        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization with identifier '" + identifier + "' has been found."))
+        .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Found organization with identifier '" + identifier + "'."))
         .doOnError(throwable -> {
           if (throwable instanceof NotFoundException notFound)
             LOGGER.trace(LOG_PREFIX + notFound.getMessage());
@@ -145,7 +145,7 @@ public class OrganizationNeo4jRepository implements OrganizationRepository {
         .flatMap(documentIdentifier -> client.createOwnsRelationship(identifier, documentIdentifier))
         .then()
         .doOnSuccess(_ -> LOGGER.trace(LOG_PREFIX + "Organization with identifier '" + identifier
-            + "' has been connected to document with identifier '"
+            + "' was connected to document with identifier '"
             + document.getIdentifier().get() + "'."))
         .doOnError(throwable -> LOGGER.error(LOG_PREFIX + "Organization with identifier '" + identifier
             + "' could not be connected to document with identifier '"

@@ -290,8 +290,8 @@ class OrganizationNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("fails when no trusted party id is present")
-      void connectTrusts_failsWithoutTrustedPartyName() {
+      @DisplayName("fails when no trusted party ID is present")
+      void connectTrusts_failsWithoutTrustedPartyId() {
         when(organization.getTrustedParty()).thenReturn(Optional.of(trustedParty));
         when(trustedParty.getId()).thenReturn(null);
 
@@ -347,8 +347,8 @@ class OrganizationNeo4jRepositoryTest {
     @DisplayName("Error path")
     class ErrorPath {
       @Test
-      @DisplayName("throws not found when no organization node exists for the identifier")
-      void findByIdentifier_throwsNotFoundWhenNoOrganizationExists() {
+      @DisplayName("signals not found when no organization node exists for the identifier")
+      void findByIdentifier_signalsNotFoundWhenNoOrganizationExists() {
         when(client.getByIdentifier(ORGANIZATION_IDENTIFIER))
             .thenReturn(Flux.empty());
 
@@ -367,8 +367,8 @@ class OrganizationNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("throws conflict when multiple organization nodes exist for the identifier")
-      void findByIdentifier_throwsConflictWhenMultipleOrganizationsExist() {
+      @DisplayName("signals a conflict when multiple organization nodes exist for the identifier")
+      void findByIdentifier_signalsConflictWhenMultipleOrganizationsExist() {
         OrganizationNode organizationNode1 = new OrganizationNode(
             ORGANIZATION_IDENTIFIER,
             CLIENT_CERTIFICATE,
@@ -456,8 +456,8 @@ class OrganizationNeo4jRepositoryTest {
     @DisplayName("Error path")
     class ErrorPath {
       @Test
-      @DisplayName("throws conflict when multiple organizations exist for the identifier")
-      void existsByIdentifier_throwsConflictWhenMultipleOrganizationsExist() {
+      @DisplayName("signals a conflict when multiple organizations exist for the identifier")
+      void existsByIdentifier_signalsConflictWhenMultipleOrganizationsExist() {
         when(client.countByIdentifier(ORGANIZATION_IDENTIFIER))
             .thenReturn(Mono.just(3));
 

@@ -123,7 +123,7 @@ class DocumentNeo4jRepositoryTest {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
               assertEquals(
-                  "Document has not been saved into DB!",
+                  "Failed to save document to the database.",
                   exception.getMessage(),
                   "should have exact error message");
 
@@ -188,8 +188,8 @@ class DocumentNeo4jRepositoryTest {
     @DisplayName("Error path")
     class ErrorPath {
       @Test
-      @DisplayName("throws not found when no document ID exists for the identifier")
-      void findByIdentifier_throwsNotFoundWhenNoDocumentIdExists() {
+      @DisplayName("signals not found when no document ID exists for the identifier")
+      void findByIdentifier_signalsNotFoundWhenNoDocumentIdExists() {
         when(client.getIdByIdentifier(DOCUMENT_IDENTIFIER))
             .thenAnswer(_ -> Flux.empty());
 
@@ -200,7 +200,7 @@ class DocumentNeo4jRepositoryTest {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(NotFoundException.class, exception, "should be a NotFoundException");
               assertEquals(
-                  "Document with identifier '" + DOCUMENT_IDENTIFIER + "' has not been found!",
+                  "Document with identifier '" + DOCUMENT_IDENTIFIER + "' was not found.",
                   exception.getMessage(),
                   "should have exact error message");
 
@@ -210,8 +210,8 @@ class DocumentNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("throws conflict when multiple document IDs exist for the identifier")
-      void findByIdentifier_throwsConflictWhenMultipleDocumentIdsExist() {
+      @DisplayName("signals a conflict when multiple document IDs exist for the identifier")
+      void findByIdentifier_signalsConflictWhenMultipleDocumentIdsExist() {
         when(client.getIdByIdentifier(DOCUMENT_IDENTIFIER))
             .thenAnswer(_ -> Flux.just(DOCUMENT_ID_1, DOCUMENT_ID_2));
 
@@ -222,7 +222,7 @@ class DocumentNeo4jRepositoryTest {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(ConflictException.class, exception, "should be a ConflictException");
               assertEquals(
-                  "There is more then one document with identifier '" + DOCUMENT_IDENTIFIER + "'!",
+                  "More than one document has identifier '" + DOCUMENT_IDENTIFIER + "'.",
                   exception.getMessage(),
                   "should have exact error message");
 
@@ -232,8 +232,8 @@ class DocumentNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("throws not found when no document node exists for the ID")
-      void findByIdentifier_throwsNotFoundWhenNoDocumentNodeExists() {
+      @DisplayName("signals not found when no document node exists for the ID")
+      void findByIdentifier_signalsNotFoundWhenNoDocumentNodeExists() {
         when(client.getIdByIdentifier(DOCUMENT_IDENTIFIER))
             .thenAnswer(_ -> Flux.just(DOCUMENT_ID_1));
 
@@ -247,7 +247,7 @@ class DocumentNeo4jRepositoryTest {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(NotFoundException.class, exception, "should be a NotFoundException");
               assertEquals(
-                  "Document with identifier '" + DOCUMENT_IDENTIFIER + "' has not been found!",
+                  "Document with identifier '" + DOCUMENT_IDENTIFIER + "' was not found.",
                   exception.getMessage(),
                   "should have exact error message");
 
@@ -273,7 +273,7 @@ class DocumentNeo4jRepositoryTest {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
               assertEquals(
-                  "Search Document with identifier '" + DOCUMENT_IDENTIFIER + "' has been failed!",
+                  "Failed to find document with identifier '" + DOCUMENT_IDENTIFIER + "'.",
                   exception.getMessage(),
                   "should have exact error message");
 
@@ -331,8 +331,8 @@ class DocumentNeo4jRepositoryTest {
     @DisplayName("Error path")
     class ErrorPath {
       @Test
-      @DisplayName("throws conflict when multiple documents exist for the identifier")
-      void existsByIdentifier_throwsConflictWhenMultipleDocumentsExist() {
+      @DisplayName("signals a conflict when multiple documents exist for the identifier")
+      void existsByIdentifier_signalsConflictWhenMultipleDocumentsExist() {
         when(client.countByIdentifier(DOCUMENT_IDENTIFIER))
             .thenAnswer(_ -> Mono.just(3));
 
@@ -343,7 +343,7 @@ class DocumentNeo4jRepositoryTest {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(ConflictException.class, exception, "should be a ConflictException");
               assertEquals(
-                  "There is more then one document with identifier '" + DOCUMENT_IDENTIFIER + "'!",
+                  "More than one document has identifier '" + DOCUMENT_IDENTIFIER + "'.",
                   exception.getMessage(),
                   "should have exact error message");
 
@@ -367,7 +367,7 @@ class DocumentNeo4jRepositoryTest {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
               assertEquals(
-                  "Document existence validation with identifier '" + DOCUMENT_IDENTIFIER + "' has been failed!",
+                  "Document existence validation for identifier '" + DOCUMENT_IDENTIFIER + "' failed.",
                   exception.getMessage(),
                   "should have exact error message");
 
@@ -409,19 +409,19 @@ class DocumentNeo4jRepositoryTest {
     @DisplayName("Error path")
     class ErrorPath {
       @Test
-      @DisplayName("throws not found when the document has no associated organization")
-      void getOrganizationIdentifierByIdentifier_throwsNotFoundWhenNoOrganizationExists() {
+      @DisplayName("signals not found when no organization is found for the document identifier")
+      void getOrganizationIdentifierByIdentifier_signalsNotFoundWhenNoOrganizationExists() {
         when(client.findOrganizationIdentifierByIdentifier(DOCUMENT_IDENTIFIER))
             .thenAnswer(_ -> Flux.empty());
 
         StepVerifier.create(
             repository.getOrganizationIdentifierByIdentifier(DOCUMENT_IDENTIFIER),
-            StepVerifierOptions.create().scenarioName("should fail because no organization is associated"))
+            StepVerifierOptions.create().scenarioName("should fail because no organization was found for the document identifier"))
             .verifyErrorSatisfies(exception -> {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(NotFoundException.class, exception, "should be a NotFoundException");
               assertEquals(
-                  "Document with identifier '" + DOCUMENT_IDENTIFIER + "' has not been found, or is not associated with any Organization!",
+                  "Document with identifier '" + DOCUMENT_IDENTIFIER + "' was not found or is not associated with an organization.",
                   exception.getMessage(),
                   "should have exact error message");
 
@@ -431,8 +431,8 @@ class DocumentNeo4jRepositoryTest {
       }
 
       @Test
-      @DisplayName("throws conflict when multiple organizations are associated with the document")
-      void getOrganizationIdentifierByIdentifier_throwsConflictWhenMultipleOrganizationsExist() {
+      @DisplayName("signals a conflict when multiple organizations are associated with the document")
+      void getOrganizationIdentifierByIdentifier_signalsConflictWhenMultipleOrganizationsExist() {
         when(client.findOrganizationIdentifierByIdentifier(DOCUMENT_IDENTIFIER))
             .thenAnswer(_ -> Flux.just(ORGANIZATION_IDENTIFIER_1, ORGANIZATION_IDENTIFIER_2));
 
@@ -443,7 +443,7 @@ class DocumentNeo4jRepositoryTest {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(ConflictException.class, exception, "should be a ConflictException");
               assertEquals(
-                  "There is more then one Organizations associated with Document identifier '" + DOCUMENT_IDENTIFIER + "'!",
+                  "More than one organization is associated with document identifier '" + DOCUMENT_IDENTIFIER + "'.",
                   exception.getMessage(),
                   "should have exact error message");
 
@@ -466,7 +466,7 @@ class DocumentNeo4jRepositoryTest {
               assertInstanceOf(ApplicationException.class, exception, "should be an ApplicationException");
               assertInstanceOf(InternalApplicationException.class, exception, "should be an InternalApplicationException");
               assertEquals(
-                  "Organization identifier for Document with identifier '" + DOCUMENT_IDENTIFIER + "' has not been found!",
+                  "Failed to find organization identifier for document with identifier '" + DOCUMENT_IDENTIFIER + "'.",
                   exception.getMessage(),
                   "should have exact error message");
 
