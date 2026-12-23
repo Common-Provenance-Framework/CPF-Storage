@@ -155,7 +155,7 @@ public class ProvDocumentUtilsDeserializerMetaDocTest {
                           } ]
                         }
                       },
-                      "qualifiedSpecializationOf" : {
+                      "specializationOf" : {
                         "_:n15" : {
                           "prov:specificEntity" : "storage:dc8efed0-0035-4029-9065-8c46667151db",
                           "prov:generalEntity" : "storage:af634e47-3fd4-4f13-9f7a-8f5b7f5facbf"
