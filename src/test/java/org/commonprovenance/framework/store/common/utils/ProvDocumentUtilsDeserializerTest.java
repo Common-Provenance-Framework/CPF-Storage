@@ -1,6 +1,7 @@
 package org.commonprovenance.framework.store.common.utils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -259,7 +260,7 @@ public class ProvDocumentUtilsDeserializerTest {
     Bundle bundle = (Bundle) provDoc.getStatementOrBundle().getFirst();
     Map<String, String> bundleNsPrefixes = bundle.getNamespace().getPrefixes();
 
-    assertEquals(0, bundleNsPrefixes.size(), "should have exac two namespaces");
+    assertEquals(2, bundleNsPrefixes.size(), "should have exac two namespaces");
   }
 
   @Test
@@ -281,7 +282,7 @@ public class ProvDocumentUtilsDeserializerTest {
     Bundle bundle = (Bundle) provDoc.getStatementOrBundle().getFirst();
     Map<String, String> nsPrefixes = bundle.getNamespace().getParent().getPrefixes();
 
-    assertEquals(4, nsPrefixes.size(), "should have exact 4 namespaces");
+    assertEquals(3, nsPrefixes.size(), "should have exact 3 namespaces");
 
     assertTrue(
         nsPrefixes.containsKey("xsd"),
@@ -307,14 +308,10 @@ public class ProvDocumentUtilsDeserializerTest {
         nsPrefixes.get("prov"),
         "should have exact value");
 
-    // extra blank namespace has been added by deserializer implicitly
-    assertTrue(
+    // extra blank namespace has not been added by deserializer implicitly
+    assertFalse(
         nsPrefixes.containsKey("_"),
         "should have namespace with prefix '_'");
-    assertEquals(
-        "https://openprovenance.org/blank#",
-        nsPrefixes.get("_"),
-        "should have exact value");
   }
 
   @Test
@@ -813,12 +810,11 @@ public class ProvDocumentUtilsDeserializerTest {
 
     Type type = activity.getType().getFirst();
 
-    // since the value is equal to "ex:edit" I expected QualifiedName but is String
-    assertInstanceOf(String.class, type.getValue(),
-        "should by String - value of Type");
+    assertInstanceOf(QualifiedName.class, type.getValue(),
+        "should by QualifiedName - value of Type");
 
-    String value = (String) type.getValue();
-    assertEquals("ex:edit", value,
+    QualifiedName value = ((QualifiedName) type.getValue());
+    assertEquals(new org.openprovenance.prov.vanilla.QualifiedName("https://www.example.com/", "edit", "ex"), value,
         "should have exact value");
 
     assertNull(type.getConvertedValue(),
@@ -832,7 +828,7 @@ public class ProvDocumentUtilsDeserializerTest {
         type.getKind(),
         "should have exact kind");
 
-    assertEquals(this.provFactory.newQualifiedName("http://www.w3.org/2001/XMLSchema#", "QName", "xsd"),
+    assertEquals(this.provFactory.newQualifiedName("http://www.w3.org/ns/prov#", "QUALIFIED_NAME", "prov"),
         type.getType(),
         "should be QualifiedName");
   }
@@ -980,13 +976,11 @@ public class ProvDocumentUtilsDeserializerTest {
 
     Type type = agent.getType().getFirst();
 
-    // since the value is equal to "prov:Person" I expected QualifiedName
-    // but is String
-    assertInstanceOf(String.class, type.getValue(),
-        "should by String - value of Type");
+    assertInstanceOf(QualifiedName.class, type.getValue(),
+        "should by QualifiedName - value of Type");
 
-    String value = (String) type.getValue();
-    assertEquals("prov:Person", value,
+    QualifiedName value = (QualifiedName) type.getValue();
+    assertEquals(new org.openprovenance.prov.vanilla.QualifiedName("http://www.w3.org/ns/prov#", "Person", "prov"), value,
         "should have exact value");
 
     assertNull(type.getConvertedValue(),
@@ -1000,7 +994,7 @@ public class ProvDocumentUtilsDeserializerTest {
         type.getKind(),
         "should have exact kind");
 
-    assertEquals(this.provFactory.newQualifiedName("http://www.w3.org/2001/XMLSchema#", "QName", "xsd"),
+    assertEquals(this.provFactory.newQualifiedName("http://www.w3.org/ns/prov#", "QUALIFIED_NAME", "prov"),
         type.getType(),
         "should be QualifiedName");
   }

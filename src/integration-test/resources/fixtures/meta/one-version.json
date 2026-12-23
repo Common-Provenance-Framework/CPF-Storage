@@ -36,7 +36,7 @@
           "cpm:trustedPartyCertificate": "${trustedPartyCertificate}"
         }
       },
-      "qualifiedSpecializationOf": {
+      "specializationOf": {
         "_:version1": {
           "prov:specificEntity": "store:${bundleId1}",
           "prov:generalEntity": "store:general-version"

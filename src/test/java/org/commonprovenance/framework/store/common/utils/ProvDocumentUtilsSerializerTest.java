@@ -43,7 +43,6 @@ public class ProvDocumentUtilsSerializerTest {
         "bundle": {
           "ex:bundleA": {
             "prefix": {
-              "_": "https://openprovenance.org/blank#",
               "ex": "https://www.example.com/"
             },
             "entity": {
@@ -65,7 +64,10 @@ public class ProvDocumentUtilsSerializerTest {
                     "type": "xsd:double",
                     "$": "0.825"
                   },
-                  5
+                  {
+                    "$":"5",
+                    "type":"xsd:integer"
+                  }
                 ],
                 "prov:location": "Entity Location",
                 "ex:content": {
@@ -175,8 +177,8 @@ public class ProvDocumentUtilsSerializerTest {
     QualifiedName activityId = new org.openprovenance.prov.vanilla.QualifiedName(
         "https://www.example.com/", "activity1", "ex");
     Activity activity = provFactory.newActivity(activityId);
-    activity.setStartTime(provFactory.newISOTime("2025-08-16T12:00:00.000+02:00"));
-    activity.setEndTime(provFactory.newISOTime("2025-08-16T13:00:00.000+02:00"));
+    activity.setStartTime(provFactory.newISOTime("2025-08-16T10:00:00.000Z"));
+    activity.setEndTime(provFactory.newISOTime("2025-08-16T11:00:00.000Z"));
     activity.getType().add(this.provFactory.newType(
         this.provFactory.newQualifiedName("https://www.example.com/", "edit", "ex"),
         this.provFactory.getName().newXsdQualifiedName("QName")));
@@ -223,7 +225,7 @@ public class ProvDocumentUtilsSerializerTest {
             null,
             entityId,
             activityId,
-            provFactory.newISOTime("2025-08-16T13:00:00.000+02:00"));
+            provFactory.newISOTime("2025-08-16T11:00:00.000Z"));
 
     QualifiedName bundleId = provFactory.newQualifiedName("https://www.example.com/", "bundleA", "ex");
 
